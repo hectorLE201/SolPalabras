@@ -1,0 +1,214 @@
+﻿@model Palabras.Models.PalabraModel
+
+@{
+    ViewData["Title"] = "Inversor de Palabras";
+}
+
+<!DOCTYPE html>
+<html>
+
+    <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Inversor de Palabras</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #555;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 5px rgba(0,123,255,0.3);
+        }
+
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        .resultado {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #e9ecef;
+            border-radius: 5px;
+        }
+
+        .resultado h3 {
+            margin-top: 0;
+            color: #007bff;
+        }
+
+        .resultado p {
+            margin: 10px 0;
+            font-size: 18px;
+        }
+
+        .palindromo {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .no-palindromo {
+            color: #dc3545;
+        }
+
+        .error {
+            color: #dc3545;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .field-validation-error {
+            color: #dc3545;
+            font-size: 14px;
+        }
+
+        .info-box {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #d1ecf1;
+            border: 1px solid #bee5eb;
+            border-radius: 5px;
+            color: #0c5460;
+        }
+
+        .info-box h4 {
+            margin-top: 0;
+        }
+
+        .ejemplos {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .ejemplo-btn {
+            background-color: #6c757d;
+            padding: 5px 10px;
+            font-size: 14px;
+            width: auto;
+        }
+
+        .ejemplo-btn:hover {
+            background-color: #5a6268;
+        }
+    </style>
+    </head>
+
+    <body>
+    <div class="container">
+        <h1>🔄 Inversor de Palabras</h1>
+
+        <div class="info-box">
+            <h4>ℹ️ ¿Cómo funciona?</h4>
+            <p>Ingresa una palabra o frase y el sistema la invertirá. También te dirá si es un palíndromo y cuántas vocales tiene.</p>
+            <div class="ejemplos">
+                <button type="button" class="ejemplo-btn" onclick="document.getElementById('PalabraOriginal').value='Hola'; document.getElementById('PalabraOriginal').focus();">Ejemplo: "Hola"</button>
+                <button type="button" class="ejemplo-btn" onclick="document.getElementById('PalabraOriginal').value='reconocer'; document.getElementById('PalabraOriginal').focus();">Ejemplo: "reconocer"</button>
+                <button type="button" class="ejemplo-btn" onclick="document.getElementById('PalabraOriginal').value='Visual Studio'; document.getElementById('PalabraOriginal').focus();">Ejemplo: "Visual Studio"</button>
+            </div>
+        </div>
+
+        <form asp-controller="Palabras" asp-action="Invertir" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="form-group">
+                <label asp-for="PalabraOriginal"></label>
+                <input asp-for="PalabraOriginal" class="form-control" placeholder="Escribe una palabra..." />
+                <span asp-validation-for="PalabraOriginal" class="field-validation-error"></span>
+            </div>
+
+            <button type="submit">🔄 Invertir Palabra</button>
+        </form>
+
+        @if (!string.IsNullOrEmpty(Model?.PalabraInvertida))
+        {
+            <div class="resultado">
+                <h3>📊 Resultado</h3>
+                <p><strong>Palabra original:</strong> @Model.PalabraOriginal</p>
+                <p><strong>Palabra invertida:</strong> @Model.PalabraInvertida</p>
+                <p><strong>Longitud:</strong> @Model.Longitud caracteres</p>
+                <p><strong>Vocales:</strong> @Model.NumeroVocales</p>
+                <p>
+                    <strong>¿Es palíndromo?</strong>
+                    @if (Model.EsPalindromo)
+                    {
+                        <span class="palindromo">✅ ¡Sí! Se lee igual al revés</span>
+                    }
+                    else
+                    {
+                        <span class="no-palindromo">❌ No, no es un palíndromo</span>
+                    }
+                </p>
+            </div>
+        }
+
+        <div class="info-box" style="margin-top: 20px; background-color: #fff3cd; border-color: #ffeeba; color: #856404;">
+            <h4>🧪 Prueba rápida (API)</h4>
+            <p>También puedes probar la API directamente:</p>
+            <code style="background: white; padding: 5px; display: inline-block;">
+                /Palabra/ApiInvertir?palabra=Hola
+            </code>
+        </div>
+    </div>
+
+    <script>
+        // Agregar funcionalidad de Enter para enviar el formulario
+        document.getElementById('PalabraOriginal')?.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                document.querySelector('form').submit();
+            }
+        });
+    </script>
+    </body>
+</html>
